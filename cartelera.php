@@ -7,16 +7,13 @@ if (!isset($_SESSION['usuario'])) {
     exit;
 }
 
-$q   = $_GET['q'] ?? '';
-$sql = 'SELECT peliculas.*, directores.nombre AS director_nombre FROM peliculas JOIN directores ON peliculas.director_id = directores.id';
-
-if ($q !== '') {
-    $sql .= " WHERE titulo LIKE '%$q%'";
-}
-
-$sql .= ' ORDER BY titulo';
-$resultado = mysqli_query($conexion, $sql);
-
+$q = $_GET['q'] ?? '';
+$busqueda = '%' . $q . '%';
+$sql = 'SELECT peliculas.*, directores.nombre AS director_nombre FROM peliculas JOIN directores ON peliculas.director_id = directores.id WHERE peliculas.titulo LIKE ? ORDER BY peliculas.titulo';
+$stmt = mysqli_prepare($conexion, $sql);
+mysqli_stmt_bind_param($stmt, 's', $busqueda);
+mysqli_stmt_execute($stmt);
+$resultado = mysqli_stmt_get_result($stmt);
 require 'includes/cabecera.php';
 
 $aviso = $_GET['ok'] ?? '';
@@ -48,7 +45,7 @@ $aviso = $_GET['ok'] ?? '';
     <tr>
       <td><?php echo $fila['titulo']; ?></td>
       <td><?php echo $fila['anio']; ?></td>
-      <<td><?php echo $fila['director_nombre']; ?></td>
+      <td><?php echo $fila['director_nombre']; ?></td>
       <td class="acciones">
         <a href="ficha.php?id=<?php echo $fila['id']; ?>">Ver</a>
         <a href="editar.php?id=<?php echo $fila['id']; ?>">Editar</a>
