@@ -10,7 +10,7 @@ mysqli_stmt_bind_param($stmt, 's', $usuario);
 mysqli_stmt_execute($stmt);
 $fila = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-if ($fila && $fila['clave'] === $clave) {
+if ($fila && password_verify($clave, $fila['clave'])) {
     $_SESSION['usuario'] = $fila['usuario'];
     header('Location: bienvenido.php');
     exit;

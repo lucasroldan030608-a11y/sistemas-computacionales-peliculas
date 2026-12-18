@@ -8,7 +8,7 @@ if (!isset($_SESSION['usuario'])) {
 }
 
 $q   = $_GET['q'] ?? '';
-$sql = 'SELECT * FROM peliculas';
+$sql = 'SELECT peliculas.*, directores.nombre AS director_nombre FROM peliculas JOIN directores ON peliculas.director_id = directores.id';
 
 if ($q !== '') {
     $sql .= " WHERE titulo LIKE '%$q%'";
@@ -42,13 +42,13 @@ $aviso = $_GET['ok'] ?? '';
 <?php } ?>
 
 <table>
-  <tr><th>Título</th><th>Año</th><th>Director (id)</th><th>Acciones</th></tr>
-
+  <tr><th>Título</th><th>Año</th><th>Director</th><th>Acciones</th></tr>
   <?php while ($fila = mysqli_fetch_assoc($resultado)) { ?>
+
     <tr>
       <td><?php echo $fila['titulo']; ?></td>
       <td><?php echo $fila['anio']; ?></td>
-      <td><?php echo $fila['director_id']; ?></td>
+      <<td><?php echo $fila['director_nombre']; ?></td>
       <td class="acciones">
         <a href="ficha.php?id=<?php echo $fila['id']; ?>">Ver</a>
         <a href="editar.php?id=<?php echo $fila['id']; ?>">Editar</a>
